@@ -5,7 +5,7 @@ import {
   guardAndExtractQuote,
 } from "../src/ai/guard";
 import type { AskDecisionsRequest, OpenAIClient } from "../src/ai/client";
-import { createFixtureClient, loadS1QuoteBodies } from "./fixtures/fixtureClient";
+import { createFixtureClient, loadS1QuoteBodies } from "../src/ai/fixtureClient";
 
 describe("injection guard (RF-13)", () => {
   test("passes the clean S1 quotes with one predicate question per quote", async () => {

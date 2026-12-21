@@ -6,7 +6,6 @@ import { quoteExtractionSchema, type QuoteExtraction } from "../types";
 import type { CallUsage } from "./usage";
 
 export const DEFAULT_MODEL = "gpt-6-luna";
-export const RESPONSES_TEMPERATURE = 0;
 
 export const EXTRACTION_SYSTEM_PROMPT = [
   "You extract literal source fragments from supplier quotes.",
@@ -106,11 +105,11 @@ export function buildExtractionResponseParams(
   model: string,
   quoteBody: string,
 ): ResponseCreateParamsNonStreaming {
-  // S17 decision: openai@7.80 accepts temperature for every Shared.ResponsesModel,
-  // which includes gpt-6-luna (node_modules/openai/resources/responses/responses.d.ts:13214
-  // model, :13350 temperature; node_modules/openai/resources/shared.d.ts:75/461
-  // ResponsesModel). No gpt-6-luna-specific rejection is documented in the SDK,
-  // so the PRD's temperature 0 is sent.
+  // S17 decision: gpt-6-luna rejects `temperature` on the Responses API with
+  // HTTP 400 unsupported_parameter ("Unsupported parameter: 'temperature' is not
+  // supported with this model."), observed in a live probe on 2026-12-21.
+  // Determinism relies on Structured Outputs (strict json_schema) plus
+  // literal-fragment validation instead of sampling temperature.
   const params = {
     model,
     instructions: EXTRACTION_SYSTEM_PROMPT,
@@ -118,7 +117,6 @@ export function buildExtractionResponseParams(
     text: {
       format: zodTextFormat(quoteExtractionSchema, "quote_extraction"),
     },
-    temperature: RESPONSES_TEMPERATURE,
     store: false,
   } satisfies ResponseCreateParamsNonStreaming;
   return params;

@@ -1,17 +1,17 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { ingestFile } from "../../src/input/ingest";
+import { ingestFile } from "../input/ingest";
 import type {
   AskDecisionsRequest,
   AskDecisionsResponse,
   ExtractQuoteRequest,
   ExtractQuoteResponse,
   OpenAIClient,
-} from "../../src/ai/client";
-import { quoteExtractionSchema, type QuoteExtraction } from "../../src/types";
+} from "./client";
+import { quoteExtractionSchema, type QuoteExtraction } from "../types";
 
 export const INPUT_PATH = join(import.meta.dir, "..", "..", "input.md");
-export const FIXTURE_DIR = import.meta.dir;
+export const FIXTURE_DIR = join(import.meta.dir, "..", "..", "fixtures");
 
 export async function loadJsonFixture<T = any>(relativePath: string): Promise<T> {
   return JSON.parse(await readFile(join(FIXTURE_DIR, relativePath), "utf8")) as T;

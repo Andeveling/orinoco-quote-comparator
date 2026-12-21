@@ -15,7 +15,7 @@ import {
 
 const repoRoot = join(import.meta.dir, "..");
 const inputPath = join(repoRoot, "input.md");
-const fixturesDir = join(repoRoot, "tests", "fixtures");
+const fixturesDir = join(repoRoot, "fixtures");
 
 async function main() {
   const apiKey = process.env.OPENAI_API_KEY;
@@ -64,7 +64,7 @@ async function main() {
     console.log(`Recorded fixtures for quote ${quote.id}`);
   }
 
-  const readme = `# Test fixtures (recorded)
+  const readme = `# Fixtures (recorded)
 
 These fixtures were recorded from the real OpenAI APIs with \`bun run record\`:
 
@@ -78,8 +78,16 @@ Re-run \`bun run record\` whenever prompts or fixtures need refreshing.
   await writeFile(join(fixturesDir, "README.md"), readme, "utf8");
 }
 
-main().catch((error) => {
+function failureDiagnostics(error: unknown): string {
   const name = error instanceof Error ? error.name : "Error";
-  console.error(`Fixture recording failed (reason: recording_error, errorName: ${name})`);
+  const details = (error ?? {}) as { status?: unknown; code?: unknown };
+  const status = typeof details.status === "number" ? String(details.status) : "none";
+  const code =
+    typeof details.code === "string" && details.code.length > 0 ? details.code : "none";
+  return `reason: recording_error, errorName: ${name}, status: ${status}, code: ${code}`;
+}
+
+main().catch((error) => {
+  console.error(`Fixture recording failed (${failureDiagnostics(error)})`);
   process.exitCode = 1;
 });

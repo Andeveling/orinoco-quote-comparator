@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { runPipeline } from "../src/pipeline";
 import { serializeDecisionLog } from "../src/output/decisionLog";
 import type { DecisionLogEntry } from "../src/types";
-import { createFixtureClient, INPUT_PATH } from "./fixtures/fixtureClient";
+import { createFixtureClient, INPUT_PATH } from "../src/ai/fixtureClient";
 
 const tempDirs: string[] = [];
 

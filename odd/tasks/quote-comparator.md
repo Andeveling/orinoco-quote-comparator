@@ -40,3 +40,4 @@ Stack: Bun 1.4 + TypeScript, runtime deps only `openai` (^7.80) and `zod` (^4). 
 - L2 (user decision, on removing Decisions missing-field confirmation for simplicity): "Recortarla (Recomendado)"
 - L3 (user decision, extras for T4/T5): selected "Modo sin clave (usa fixtures)"; asked to explain the other options ("No entiendo bien esta pregunta").
 - L4 (user, approving the src/ restructure by flow stage shown in the diagram): "Si esta bien se lee mejor"
+- L5 (evidence, live probe 2026-12-21): Decisions with gpt-6-luna OK; Responses with temperature: 0 -> 400 unsupported_parameter "Unsupported parameter: 'temperature' is not supported with this model." S17 resolved: do not send temperature. `bun run record` failed for this reason.

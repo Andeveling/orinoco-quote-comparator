@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { createOpenAIClient, resolveModel } from "./ai/client";
 import { serializeDecisionLog } from "./output/decisionLog";
 import { runPipeline } from "./pipeline";
-import { createFixtureClient } from "../tests/fixtures/fixtureClient";
+import { createFixtureClient } from "./ai/fixtureClient";
 
 interface CliArgs {
   inputPath: string;

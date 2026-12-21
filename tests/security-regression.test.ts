@@ -16,7 +16,7 @@ import {
   extractionFromResponseFixture,
   loadJsonFixture,
   loadS1QuoteBodies,
-} from "./fixtures/fixtureClient";
+} from "../src/ai/fixtureClient";
 
 const tempDirs: string[] = [];
 
