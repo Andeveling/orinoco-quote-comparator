@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "quoter": "bun src/cli.ts",
+    "record": "bun scripts/record-fixtures.ts",
     "test": "bun test",
     "typecheck": "tsc --noEmit"
   },

@@ -18,20 +18,25 @@ Stack: Bun 1.4 + TypeScript, runtime deps only `openai` (^7.80) and `zod` (^4). 
 - S10 — Report: PRD RF-09, RF-11.
 - S11 — Drafts: PRD RF-10.
 - S12 — Offline tests: PRD RF-12.
-- S13 — Decisions API guard and missing-field confirmation: PRD RF-13.
+- S13 — Decisions API prompt-injection guard only (PRD RF-13 first half). Missing-field confirmation with Decisions is removed (L2); missing fields are decided by code (S6).
 - S14 — Non-functional: PRD "Requisitos no funcionales" (security, error handling incl. one retry then manual review, costs incl. cache and token/cost logging, single command `bun run quoter input.md`).
 - S15 — Expected result: PRD "Resultado esperado del caso".
 - S16 — Deliverables: PRD "Entregables" (README with run instructions and decisions on security, errors and costs; `.env.example`; sample outputs; demo script).
 - S17 — Verify whether `gpt-6-luna` accepts `temperature` on the Responses API (SDK types/docs); if not, do not send it and record the decision in the README.
+- S18 — Keyless mode: when `OPENAI_API_KEY` is absent, `bun run quoter input.md` runs with the recorded fixtures and says so (L3).
 
 ## Tasks
 
 - T1 [S1, S3, S4-parsing, S14-single-command] Scaffold (package.json with `quoter` script, tsconfig, .env.example, input.md), `src/schema.ts` (zod extraction schema + domain types shared by all modules), `src/ingest.ts`, `src/parse.ts` (deterministic value parsing), tests. Route: gentle-ai-worker. Commit: b292437
 - T2 [S5, S6, S7, S8, S3-fragment-validation] Pure rules: `validator.ts`, `duplicates.ts`, `currency.ts`, `compliance.ts`, `missing.ts`, tests. Route: gentle-ai-worker. Commit: f37dd60
 - T3 [S4, S13, S14-errors/costs, S17] AI layer: `extractor.ts` (Responses), `guard.ts` (Decisions), cache, retry, usage/cost accounting, injectable client + fixtures, tests. Risk: item 2 (prompt-injection guard, credentials). Route: gentle-ai-worker + gentle-ai-verify. Commit: pending
-- T4 [S9, S10, S11, S12, S15] `decisionLog.ts`, `report.ts`, `drafts.ts`, `cli.ts` pipeline wiring, end-to-end offline test with fixtures asserting S15. Route: gentle-ai-worker. Commit: pending
+- T3b [S14] Restructure src/ by flow stage: `src/cli.ts`, `src/pipeline.ts`, `src/types.ts` (schema + DecisionLogEntry), `src/input/`, `src/ai/`, `src/rules/`, `src/output/`; move-only, tests unchanged in behavior (L4). Route: gentle-ai-worker. Commit: pending
+- T4 [S9, S10, S11, S12, S15, S18] `decisionLog.ts`, `report.ts`, `drafts.ts`, `cli.ts` pipeline wiring, end-to-end offline test with fixtures asserting S15. Route: gentle-ai-worker. Commit: pending
 - T5 [S16, S17] README, sample outputs in `examples/`, demo script. Route: gentle-ai-worker. Commit: pending
 
 ## Log
 
 - L1 (user, verbatim, approving the proposal to create the project with `git init` and `input.md` with the literal email paragraph): "Si"
+- L2 (user decision, on removing Decisions missing-field confirmation for simplicity): "Recortarla (Recomendado)"
+- L3 (user decision, extras for T4/T5): selected "Modo sin clave (usa fixtures)"; asked to explain the other options ("No entiendo bien esta pregunta").
+- L4 (user, approving the src/ restructure by flow stage shown in the diagram): "Si esta bien se lee mejor"

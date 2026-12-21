@@ -1,0 +1,98 @@
+{
+  "id": "resp_synthetic_C",
+  "object": "response",
+  "created_at": 1782000000,
+  "status": "completed",
+  "model": "gpt-6-luna",
+  "access_programs": null,
+  "error": null,
+  "incomplete_details": null,
+  "instructions": null,
+  "metadata": {},
+  "output": [
+    {
+      "id": "msg_synthetic_C",
+      "type": "message",
+      "role": "assistant",
+      "status": "completed",
+      "phase": "final_answer",
+      "content": [
+        {
+          "type": "output_text",
+          "text": "{\"power\":{\"fragment\":\"1.250 kW COP\"},\"unit\":{\"fragment\":\"kW\"},\"regime\":{\"fragment\":\"COP\"},\"price\":{\"fragment\":\"EUR 170.000\"},\"currency\":{\"fragment\":\"EUR\"},\"delivery\":{\"fragment\":\"entrega 35 días\"},\"warranty\":{\"fragment\":\"garantía no indicada\"},\"duplicate_of\":{\"fragment\":null}}",
+          "annotations": [],
+          "parsed": {
+            "power": {
+              "fragment": "1.250 kW COP"
+            },
+            "unit": {
+              "fragment": "kW"
+            },
+            "regime": {
+              "fragment": "COP"
+            },
+            "price": {
+              "fragment": "EUR 170.000"
+            },
+            "currency": {
+              "fragment": "EUR"
+            },
+            "delivery": {
+              "fragment": "entrega 35 días"
+            },
+            "warranty": {
+              "fragment": "garantía no indicada"
+            },
+            "duplicate_of": {
+              "fragment": null
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "output_text": "{\"power\":{\"fragment\":\"1.250 kW COP\"},\"unit\":{\"fragment\":\"kW\"},\"regime\":{\"fragment\":\"COP\"},\"price\":{\"fragment\":\"EUR 170.000\"},\"currency\":{\"fragment\":\"EUR\"},\"delivery\":{\"fragment\":\"entrega 35 días\"},\"warranty\":{\"fragment\":\"garantía no indicada\"},\"duplicate_of\":{\"fragment\":null}}",
+  "output_parsed": {
+    "power": {
+      "fragment": "1.250 kW COP"
+    },
+    "unit": {
+      "fragment": "kW"
+    },
+    "regime": {
+      "fragment": "COP"
+    },
+    "price": {
+      "fragment": "EUR 170.000"
+    },
+    "currency": {
+      "fragment": "EUR"
+    },
+    "delivery": {
+      "fragment": "entrega 35 días"
+    },
+    "warranty": {
+      "fragment": "garantía no indicada"
+    },
+    "duplicate_of": {
+      "fragment": null
+    }
+  },
+  "parallel_tool_calls": true,
+  "temperature": 0,
+  "tool_choice": "auto",
+  "tools": [],
+  "top_p": 1,
+  "usage": {
+    "input_tokens": 301,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cached_tokens": 0
+    },
+    "output_tokens": 95,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 396
+  }
+}

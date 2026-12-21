@@ -1,0 +1,98 @@
+{
+  "id": "resp_synthetic_A2",
+  "object": "response",
+  "created_at": 1782000000,
+  "status": "completed",
+  "model": "gpt-6-luna",
+  "access_programs": null,
+  "error": null,
+  "incomplete_details": null,
+  "instructions": null,
+  "metadata": {},
+  "output": [
+    {
+      "id": "msg_synthetic_A2",
+      "type": "message",
+      "role": "assistant",
+      "status": "completed",
+      "phase": "final_answer",
+      "content": [
+        {
+          "type": "output_text",
+          "text": "{\"power\":{\"fragment\":null},\"unit\":{\"fragment\":null},\"regime\":{\"fragment\":null},\"price\":{\"fragment\":null},\"currency\":{\"fragment\":null},\"delivery\":{\"fragment\":null},\"warranty\":{\"fragment\":null},\"duplicate_of\":{\"fragment\":\"copia exacta de A\"}}",
+          "annotations": [],
+          "parsed": {
+            "power": {
+              "fragment": null
+            },
+            "unit": {
+              "fragment": null
+            },
+            "regime": {
+              "fragment": null
+            },
+            "price": {
+              "fragment": null
+            },
+            "currency": {
+              "fragment": null
+            },
+            "delivery": {
+              "fragment": null
+            },
+            "warranty": {
+              "fragment": null
+            },
+            "duplicate_of": {
+              "fragment": "copia exacta de A"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "output_text": "{\"power\":{\"fragment\":null},\"unit\":{\"fragment\":null},\"regime\":{\"fragment\":null},\"price\":{\"fragment\":null},\"currency\":{\"fragment\":null},\"delivery\":{\"fragment\":null},\"warranty\":{\"fragment\":null},\"duplicate_of\":{\"fragment\":\"copia exacta de A\"}}",
+  "output_parsed": {
+    "power": {
+      "fragment": null
+    },
+    "unit": {
+      "fragment": null
+    },
+    "regime": {
+      "fragment": null
+    },
+    "price": {
+      "fragment": null
+    },
+    "currency": {
+      "fragment": null
+    },
+    "delivery": {
+      "fragment": null
+    },
+    "warranty": {
+      "fragment": null
+    },
+    "duplicate_of": {
+      "fragment": "copia exacta de A"
+    }
+  },
+  "parallel_tool_calls": true,
+  "temperature": 0,
+  "tool_choice": "auto",
+  "tools": [],
+  "top_p": 1,
+  "usage": {
+    "input_tokens": 254,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cached_tokens": 0
+    },
+    "output_tokens": 64,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 318
+  }
+}
