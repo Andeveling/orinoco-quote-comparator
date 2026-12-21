@@ -1,0 +1,180 @@
+import { describe, expect, test } from "bun:test";
+import { join } from "node:path";
+import { ingestFile } from "../src/ingest";
+import type { QuoteExtraction } from "../src/schema";
+import { validateExtraction } from "../src/validator";
+
+const INPUT_PATH = join(import.meta.dir, "..", "input.md");
+
+const field = (fragment: string | null) => ({ fragment });
+
+function makeExtraction(
+  fragments: Partial<Record<keyof QuoteExtraction, string | null>>,
+): QuoteExtraction {
+  return {
+    power: field(fragments.power ?? null),
+    unit: field(fragments.unit ?? null),
+    regime: field(fragments.regime ?? null),
+    price: field(fragments.price ?? null),
+    currency: field(fragments.currency ?? null),
+    delivery: field(fragments.delivery ?? null),
+    warranty: field(fragments.warranty ?? null),
+    duplicate_of: field(fragments.duplicate_of ?? null),
+  };
+}
+
+function expectValidationLog(
+  log: { rule: string; input: unknown; result: unknown },
+  body: string,
+  extraction: QuoteExtraction,
+  fields: unknown,
+) {
+  expect(log.rule).toBe("validator.fragments");
+  expect(log.input).toEqual({ body, extraction });
+  expect(log.result).toEqual({ fields });
+}
+
+describe("validateExtraction", () => {
+  test("validates the S1 quotes with parsed values and traceable fragments", async () => {
+    const { quotes } = await ingestFile(INPUT_PATH);
+    const bodies = Object.fromEntries(quotes.map((quote) => [quote.id, quote.body]));
+
+    const a = bodies["A"] ?? "";
+    const aExtraction = makeExtraction({
+      power: "1.200 kW COP",
+      unit: "kW",
+      regime: "COP",
+      price: "USD 185.000",
+      currency: "USD",
+      delivery: "entrega 21 días",
+      warranty: "garantía 12 meses",
+    });
+    const validatedA = validateExtraction(a, aExtraction);
+    expect(validatedA.fields.power).toEqual({
+      fragment: "1.200 kW COP",
+      value: { amount: 1200, unit: "kW", regime: "COP" },
+      status: "ok",
+    });
+    expect(validatedA.fields.price).toEqual({
+      fragment: "USD 185.000",
+      value: { amount: 185000, currency: "USD" },
+      status: "ok",
+    });
+    expect(validatedA.fields.delivery.value).toBe(21);
+    expect(validatedA.fields.warranty.value).toBe(12);
+    expect(validatedA.fields.duplicate_of.status).toBe("missing");
+    expectValidationLog(validatedA.log, a, aExtraction, validatedA.fields);
+
+    const b = bodies["B"] ?? "";
+    const bExtraction = makeExtraction({
+      power: "1.500 kVA PRP",
+      unit: "kVA",
+      regime: "PRP",
+      price: "USD 160.000",
+      currency: "USD",
+      delivery: "entrega 14 días",
+    });
+    const validatedB = validateExtraction(b, bExtraction);
+    expect(validatedB.fields.power).toEqual({
+      fragment: "1.500 kVA PRP",
+      value: { amount: 1500, unit: "kVA", regime: "PRP" },
+      status: "ok",
+    });
+    expect(validatedB.fields.warranty).toEqual({
+      fragment: null,
+      value: null,
+      status: "missing",
+    });
+    expectValidationLog(validatedB.log, b, bExtraction, validatedB.fields);
+
+    const c = bodies["C"] ?? "";
+    const cExtraction = makeExtraction({
+      power: "1.250 kW COP",
+      unit: "kW",
+      regime: "COP",
+      price: "EUR 170.000",
+      currency: "EUR",
+      delivery: "entrega 35 días",
+      warranty: "garantía no indicada",
+    });
+    const validatedC = validateExtraction(c, cExtraction);
+    expect(validatedC.fields.price).toEqual({
+      fragment: "EUR 170.000",
+      value: { amount: 170000, currency: "EUR" },
+      status: "ok",
+    });
+    expect(validatedC.fields.warranty).toEqual({
+      fragment: "garantía no indicada",
+      value: null,
+      status: "missing",
+    });
+    expectValidationLog(validatedC.log, c, cExtraction, validatedC.fields);
+
+    const a2 = bodies["A2"] ?? "";
+    const a2Extraction = makeExtraction({ duplicate_of: "copia exacta de A" });
+    const validatedA2 = validateExtraction(a2, a2Extraction);
+    expect(validatedA2.fields.duplicate_of).toEqual({
+      fragment: "copia exacta de A",
+      value: "copia exacta de A",
+      status: "ok",
+    });
+    expect(validatedA2.fields.power.status).toBe("missing");
+    expect(validatedA2.fields.price.status).toBe("missing");
+    expect(validatedA2.fields.warranty.status).toBe("missing");
+    expectValidationLog(validatedA2.log, a2, a2Extraction, validatedA2.fields);
+  });
+
+  test("marks a fragment that is not in the body as invalid", () => {
+    const body = "1.200 kW COP, USD 185.000, entrega 21 días, garantía 12 meses";
+    const extraction = makeExtraction({
+      power: "1.200 kW COP",
+      warranty: "garantía 24 meses",
+    });
+    const { fields, log } = validateExtraction(body, extraction);
+
+    expect(fields.warranty).toEqual({
+      fragment: "garantía 24 meses",
+      value: null,
+      status: "invalid",
+    });
+    expectValidationLog(log, body, extraction, fields);
+  });
+
+  test("marks an unparseable fragment as invalid without guessing a value", () => {
+    const body = "potencia desconocida, USD 185.000";
+    const extraction = makeExtraction({
+      power: "potencia desconocida",
+      price: "USD 185.000",
+    });
+    const { fields, log } = validateExtraction(body, extraction);
+
+    expect(fields.power).toEqual({
+      fragment: "potencia desconocida",
+      value: null,
+      status: "invalid",
+    });
+    expect(fields.price.status).toBe("ok");
+    expectValidationLog(log, body, extraction, fields);
+  });
+
+  test("accepts fragments differing only by whitespace, case and typographic quotes", () => {
+    const body = 'A2: 1.200 kW COP, copia “exacta” de A';
+    const extraction = makeExtraction({
+      power: "  1.200   KW   COP ",
+      duplicate_of: '  COPIA   "EXACTA"   DE   A ',
+    });
+    const { fields, log } = validateExtraction(body, extraction);
+
+    expect(fields.power).toEqual({
+      fragment: "  1.200   KW   COP ",
+      value: { amount: 1200, unit: "kW", regime: "COP" },
+      status: "ok",
+    });
+    expect(fields.duplicate_of).toEqual({
+      fragment: '  COPIA   "EXACTA"   DE   A ',
+      value: 'COPIA   "EXACTA"   DE   A',
+      status: "ok",
+    });
+    expectValidationLog(log, body, extraction, fields);
+  });
+});
