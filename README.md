@@ -2,6 +2,10 @@
 
 Página del proyecto (diagrama, resultados y decisiones): <https://andeveling.github.io/orinoco-quote-comparator/>
 
+Demostración (pruebas, ejecución offline, reporte y borrador):
+
+![Demo: pruebas, ejecución offline, reporte y borrador](demo.gif)
+
 Quoter recibe el correo de cotizaciones de generadores en texto libre, extrae los datos de cada oferta citando el fragmento literal de origen, detecta duplicados y campos faltantes, convierte precios a USD con la tasa del texto y evalúa el cumplimiento del requisito sin asumir equivalencias técnicas. Genera un reporte para quien decide, un borrador de consulta por proveedor y un registro de decisiones. La decisión final y el envío siempre quedan en manos de una persona.
 
 ## Requisitos
@@ -121,6 +125,6 @@ bun run typecheck
 | Funcionamiento | 25 | Resultado correcto para A/B/C/A2 en [`examples/report.md`](examples/report.md); pruebas offline de punta a punta en `tests/pipeline.test.ts`; prueba en vivo opcional. |
 | Simplicidad | 20 | Un comando (`bun run quoter input.md`), 2 dependencias de ejecución (`openai`, `zod`), flujo en `src/pipeline.ts`. |
 | Automatización | 20 | Flujo completo ingesta → caché/guardia → extracción → reglas → reporte, borradores y log sin pasos manuales. |
-| Documentación | 15 | Este README, `AGENTS.md` para agentes, `examples/` y `demo.tape` para generar el GIF. |
+| Documentación | 15 | Este README, `AGENTS.md` para agentes, `examples/`, `demo.gif` y `demo.tape` (con el que se grabó el GIF). |
 | Seguridad | 10 | Sin secretos en el repo, guardia de inyección antes de extraer, entrada delimitada como datos, sin envío de correos, `store: false`; detalle en «Seguridad». |
 | Costos | 10 | IA acotada a extracción y guardia, reglas en código, caché, medición real de tokens y costo (≈ USD 0,0005) y segundo run en USD 0; detalle en «Costos». |
