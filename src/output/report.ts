@@ -29,20 +29,14 @@ export interface ReportInput {
 
 const FIELD_LABELS: Record<RequiredField, string> = {
   power: "potencia",
-  unit: "unidad",
-  regime: "régimen",
   price: "precio",
-  currency: "moneda",
   delivery: "entrega",
   warranty: "garantía",
 };
 
 const SOURCE_FIELDS: { key: keyof ValidatedQuote; label: string }[] = [
   { key: "power", label: "potencia" },
-  { key: "unit", label: "unidad" },
-  { key: "regime", label: "régimen" },
   { key: "price", label: "precio" },
-  { key: "currency", label: "moneda" },
   { key: "delivery", label: "entrega" },
   { key: "warranty", label: "garantía" },
   { key: "duplicate_of", label: "duplicado de" },
@@ -171,6 +165,26 @@ function quoteAlerts(quote: ReportQuote, requirement: RequirementIngest): string
     }
   }
 
+  if (fields.power.fragment !== null && fields.power.status !== "ok") {
+    const missingParts: string[] = [];
+    if (fields.unit.status !== "ok") missingParts.push("unidad");
+    if (fields.regime.status !== "ok") missingParts.push("régimen");
+    if (missingParts.length > 0) {
+      alerts.push(
+        `potencia incompleta «${fields.power.fragment}»: falta ${missingParts.join(" y ")}; no se asume unidad ni régimen y el cumplimiento queda No verificable.`,
+      );
+    }
+  }
+  if (
+    fields.price.fragment !== null &&
+    fields.price.status !== "ok" &&
+    fields.currency.status !== "ok"
+  ) {
+    alerts.push(
+      `precio incompleto «${fields.price.fragment}»: falta moneda; no se asume moneda y el precio en USD no es calculable.`,
+    );
+  }
+
   const power = fields.power;
   if (quote.compliance?.status === "No verificable") {
     const mismatched =
@@ -290,7 +304,7 @@ function validationItems(input: ReportInput): string[] {
       );
     }
     const otherMissing = quote.missing.filter(
-      (field) => field !== "warranty" && field !== "power" && field !== "unit" && field !== "regime",
+      (field) => field !== "warranty" && field !== "power",
     );
     for (const field of otherMissing) {
       items.push(

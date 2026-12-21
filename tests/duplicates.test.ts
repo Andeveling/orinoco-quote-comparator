@@ -14,10 +14,7 @@ function makeExtraction(
 ): QuoteExtraction {
   return {
     power: field(fragments.power ?? null),
-    unit: field(fragments.unit ?? null),
-    regime: field(fragments.regime ?? null),
     price: field(fragments.price ?? null),
-    currency: field(fragments.currency ?? null),
     delivery: field(fragments.delivery ?? null),
     warranty: field(fragments.warranty ?? null),
     duplicate_of: field(fragments.duplicate_of ?? null),
@@ -29,29 +26,20 @@ function s1Extraction(id: string): QuoteExtraction {
     case "A":
       return makeExtraction({
         power: "1.200 kW COP",
-        unit: "kW",
-        regime: "COP",
         price: "USD 185.000",
-        currency: "USD",
         delivery: "entrega 21 días",
         warranty: "garantía 12 meses",
       });
     case "B":
       return makeExtraction({
         power: "1.500 kVA PRP",
-        unit: "kVA",
-        regime: "PRP",
         price: "USD 160.000",
-        currency: "USD",
         delivery: "entrega 14 días",
       });
     case "C":
       return makeExtraction({
         power: "1.250 kW COP",
-        unit: "kW",
-        regime: "COP",
         price: "EUR 170.000",
-        currency: "EUR",
         delivery: "entrega 35 días",
         warranty: "garantía no indicada",
       });
@@ -104,10 +92,7 @@ describe("detectDuplicates", () => {
     const body = "1.200 kW COP, USD 185.000, entrega 21 días, garantía 12 meses";
     const extraction = makeExtraction({
       power: "1.200 kW COP",
-      unit: "kW",
-      regime: "COP",
       price: "USD 185.000",
-      currency: "USD",
       delivery: "entrega 21 días",
       warranty: "garantía 12 meses",
     });

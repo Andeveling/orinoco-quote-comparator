@@ -14,10 +14,7 @@ function makeExtraction(
 ): QuoteExtraction {
   return {
     power: field(fragments.power ?? null),
-    unit: field(fragments.unit ?? null),
-    regime: field(fragments.regime ?? null),
     price: field(fragments.price ?? null),
-    currency: field(fragments.currency ?? null),
     delivery: field(fragments.delivery ?? null),
     warranty: field(fragments.warranty ?? null),
     duplicate_of: field(fragments.duplicate_of ?? null),
@@ -30,7 +27,7 @@ describe("convertToUsd", () => {
     const cBody = quotes.find((quote) => quote.id === "C")?.body ?? "";
     const fields = validateExtraction(
       cBody,
-      makeExtraction({ price: "EUR 170.000", currency: "EUR" }),
+      makeExtraction({ price: "EUR 170.000" }),
     ).fields;
     const price = fields.price.value;
     expect(price).not.toBeNull();
@@ -61,7 +58,7 @@ describe("convertToUsd", () => {
     const aBody = quotes.find((quote) => quote.id === "A")?.body ?? "";
     const fields = validateExtraction(
       aBody,
-      makeExtraction({ price: "USD 185.000", currency: "USD" }),
+      makeExtraction({ price: "USD 185.000" }),
     ).fields;
     const price = fields.price.value;
     expect(price).not.toBeNull();

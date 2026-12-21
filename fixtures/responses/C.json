@@ -19,23 +19,14 @@
       "content": [
         {
           "type": "output_text",
-          "text": "{\"power\":{\"fragment\":\"1.250 kW COP\"},\"unit\":{\"fragment\":\"kW\"},\"regime\":{\"fragment\":\"COP\"},\"price\":{\"fragment\":\"EUR 170.000\"},\"currency\":{\"fragment\":\"EUR\"},\"delivery\":{\"fragment\":\"entrega 35 días\"},\"warranty\":{\"fragment\":\"garantía no indicada\"},\"duplicate_of\":{\"fragment\":null}}",
+          "text": "{\"power\":{\"fragment\":\"1.250 kW COP\"},\"price\":{\"fragment\":\"EUR 170.000\"},\"delivery\":{\"fragment\":\"entrega 35 días\"},\"warranty\":{\"fragment\":\"garantía no indicada\"},\"duplicate_of\":{\"fragment\":null}}",
           "annotations": [],
           "parsed": {
             "power": {
               "fragment": "1.250 kW COP"
             },
-            "unit": {
-              "fragment": "kW"
-            },
-            "regime": {
-              "fragment": "COP"
-            },
             "price": {
               "fragment": "EUR 170.000"
-            },
-            "currency": {
-              "fragment": "EUR"
             },
             "delivery": {
               "fragment": "entrega 35 días"
@@ -51,22 +42,13 @@
       ]
     }
   ],
-  "output_text": "{\"power\":{\"fragment\":\"1.250 kW COP\"},\"unit\":{\"fragment\":\"kW\"},\"regime\":{\"fragment\":\"COP\"},\"price\":{\"fragment\":\"EUR 170.000\"},\"currency\":{\"fragment\":\"EUR\"},\"delivery\":{\"fragment\":\"entrega 35 días\"},\"warranty\":{\"fragment\":\"garantía no indicada\"},\"duplicate_of\":{\"fragment\":null}}",
+  "output_text": "{\"power\":{\"fragment\":\"1.250 kW COP\"},\"price\":{\"fragment\":\"EUR 170.000\"},\"delivery\":{\"fragment\":\"entrega 35 días\"},\"warranty\":{\"fragment\":\"garantía no indicada\"},\"duplicate_of\":{\"fragment\":null}}",
   "output_parsed": {
     "power": {
       "fragment": "1.250 kW COP"
     },
-    "unit": {
-      "fragment": "kW"
-    },
-    "regime": {
-      "fragment": "COP"
-    },
     "price": {
       "fragment": "EUR 170.000"
-    },
-    "currency": {
-      "fragment": "EUR"
     },
     "delivery": {
       "fragment": "entrega 35 días"

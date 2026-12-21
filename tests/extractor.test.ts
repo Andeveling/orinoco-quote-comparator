@@ -253,6 +253,25 @@ describe("OpenAI client setup and request shape (S17, security)", () => {
       strict: true,
     });
 
+    const format = params.text?.format as unknown as {
+      schema?: { properties?: Record<string, { description?: string }>; required?: string[] };
+    };
+    expect(Object.keys(format.schema?.properties ?? {}).sort()).toEqual([
+      "delivery",
+      "duplicate_of",
+      "power",
+      "price",
+      "warranty",
+    ]);
+    expect(format.schema?.properties?.power?.description).toContain("1.200 kW COP");
+    expect(format.schema?.properties?.price?.description).toContain("USD 185.000");
+    expect(format.schema?.properties?.price?.description).toContain("EUR 170.000");
+    expect(format.schema?.properties?.warranty?.description).toContain("garantía no indicada");
+    expect(format.schema?.properties?.duplicate_of?.description).toContain("copia exacta de A");
+    expect(params.instructions).toContain("verbatim and contiguous");
+    expect(params.instructions).toContain("unit and regime next to the power number");
+    expect(params.instructions).toContain("currency next to the price amount");
+
     const serialized = JSON.stringify(params);
     expect(serialized).toContain("<quote>");
     expect(serialized).toContain("</quote>");

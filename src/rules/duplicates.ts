@@ -26,6 +26,8 @@ export interface DuplicateDetectionResult {
   needsReview: DuplicateReview[];
 }
 
+// Includes the derived unit/regime/currency fields so the fingerprint covers
+// the fully parsed, normalized quote data.
 const HASH_FIELDS = [
   "power",
   "unit",

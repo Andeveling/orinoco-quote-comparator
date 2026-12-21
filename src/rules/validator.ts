@@ -1,7 +1,4 @@
 import {
-  currencies,
-  powerUnits,
-  regimes,
   type Currency,
   type Days,
   type DecisionLogEntry,
@@ -71,19 +68,16 @@ function validateField<T>(
   return { fragment: raw, value, status: "ok" };
 }
 
-function parseUnit(fragment: string): PowerUnit | null {
-  const needle = fragment.trim().toLowerCase();
-  return powerUnits.find((unit) => unit.toLowerCase() === needle) ?? null;
-}
-
-function parseRegime(fragment: string): Regime | null {
-  const needle = fragment.trim().toLowerCase();
-  return regimes.find((regime) => regime.toLowerCase() === needle) ?? null;
-}
-
-function parseCurrency(fragment: string): Currency | null {
-  const needle = fragment.trim().toLowerCase();
-  return currencies.find((currency) => currency.toLowerCase() === needle) ?? null;
+/**
+ * unit, regime and currency are no longer extracted separately: they are
+ * derived deterministically from the composite power/price fragments. When
+ * the composite fragment lacks one of them, the derived field stays missing.
+ */
+function derivedField<T>(fragment: string | null, value: T | null): FieldResult<T> {
+  if (value === null) {
+    return { fragment, value: null, status: "missing" };
+  }
+  return { fragment, value, status: "ok" };
 }
 
 export function validateExtraction(
@@ -92,12 +86,15 @@ export function validateExtraction(
 ): { fields: ValidatedQuote; log: DecisionLogEntry } {
   const bodyNormalized = normalizeForFragmentMatch(body);
 
+  const power = validateField(extraction.power.fragment, bodyNormalized, parsePower);
+  const price = validateField(extraction.price.fragment, bodyNormalized, parseMoney);
+
   const fields: ValidatedQuote = {
-    power: validateField(extraction.power.fragment, bodyNormalized, parsePower),
-    unit: validateField(extraction.unit.fragment, bodyNormalized, parseUnit),
-    regime: validateField(extraction.regime.fragment, bodyNormalized, parseRegime),
-    price: validateField(extraction.price.fragment, bodyNormalized, parseMoney),
-    currency: validateField(extraction.currency.fragment, bodyNormalized, parseCurrency),
+    power,
+    unit: derivedField(power.fragment, power.value?.unit ?? null),
+    regime: derivedField(power.fragment, power.value?.regime ?? null),
+    price,
+    currency: derivedField(price.fragment, price.value?.currency ?? null),
     delivery: validateField(extraction.delivery.fragment, bodyNormalized, parseDeliveryDays),
     warranty: validateField(
       extraction.warranty.fragment,

@@ -13,10 +13,7 @@ function makeExtraction(
 ): QuoteExtraction {
   return {
     power: field(fragments.power ?? null),
-    unit: field(fragments.unit ?? null),
-    regime: field(fragments.regime ?? null),
     price: field(fragments.price ?? null),
-    currency: field(fragments.currency ?? null),
     delivery: field(fragments.delivery ?? null),
     warranty: field(fragments.warranty ?? null),
     duplicate_of: field(fragments.duplicate_of ?? null),
@@ -42,10 +39,7 @@ describe("validateExtraction", () => {
     const a = bodies["A"] ?? "";
     const aExtraction = makeExtraction({
       power: "1.200 kW COP",
-      unit: "kW",
-      regime: "COP",
       price: "USD 185.000",
-      currency: "USD",
       delivery: "entrega 21 días",
       warranty: "garantía 12 meses",
     });
@@ -55,11 +49,14 @@ describe("validateExtraction", () => {
       value: { amount: 1200, unit: "kW", regime: "COP" },
       status: "ok",
     });
+    expect(validatedA.fields.unit.value).toBe("kW");
+    expect(validatedA.fields.regime.value).toBe("COP");
     expect(validatedA.fields.price).toEqual({
       fragment: "USD 185.000",
       value: { amount: 185000, currency: "USD" },
       status: "ok",
     });
+    expect(validatedA.fields.currency.value).toBe("USD");
     expect(validatedA.fields.delivery.value).toBe(21);
     expect(validatedA.fields.warranty.value).toBe(12);
     expect(validatedA.fields.duplicate_of.status).toBe("missing");
@@ -68,10 +65,7 @@ describe("validateExtraction", () => {
     const b = bodies["B"] ?? "";
     const bExtraction = makeExtraction({
       power: "1.500 kVA PRP",
-      unit: "kVA",
-      regime: "PRP",
       price: "USD 160.000",
-      currency: "USD",
       delivery: "entrega 14 días",
     });
     const validatedB = validateExtraction(b, bExtraction);
@@ -90,10 +84,7 @@ describe("validateExtraction", () => {
     const c = bodies["C"] ?? "";
     const cExtraction = makeExtraction({
       power: "1.250 kW COP",
-      unit: "kW",
-      regime: "COP",
       price: "EUR 170.000",
-      currency: "EUR",
       delivery: "entrega 35 días",
       warranty: "garantía no indicada",
     });
@@ -153,8 +144,27 @@ describe("validateExtraction", () => {
       value: null,
       status: "invalid",
     });
+    expect(fields.unit.status).toBe("missing");
+    expect(fields.regime.status).toBe("missing");
     expect(fields.price.status).toBe("ok");
     expectValidationLog(log, body, extraction, fields);
+  });
+
+  test("marks derived unit/regime/currency missing when the composite fragment lacks them", () => {
+    const body = "A: 1.200, precio 185.000, entrega 21 días, garantía 12 meses";
+    const extraction = makeExtraction({
+      power: "1.200",
+      price: "185.000",
+      delivery: "entrega 21 días",
+      warranty: "garantía 12 meses",
+    });
+    const { fields } = validateExtraction(body, extraction);
+
+    expect(fields.power.status).toBe("invalid");
+    expect(fields.unit).toEqual({ fragment: "1.200", value: null, status: "missing" });
+    expect(fields.regime).toEqual({ fragment: "1.200", value: null, status: "missing" });
+    expect(fields.price.status).toBe("invalid");
+    expect(fields.currency).toEqual({ fragment: "185.000", value: null, status: "missing" });
   });
 
   test("accepts fragments differing only by whitespace, case and typographic quotes", () => {

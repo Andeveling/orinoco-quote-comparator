@@ -36,6 +36,59 @@ async function runFixturePipeline() {
 }
 
 describe("pipeline end-to-end with fixtures (S15)", () => {
+  test("L6 regression: a split/partial extraction (power without unit/regime) is No verificable with an alert and never guesses a unit", async () => {
+    const { client } = await createFixtureClient({
+      onExtract: (_request, id) => {
+        if (id !== "A") return undefined;
+        return {
+          ok: true,
+          extraction: {
+            power: { fragment: "1.200" },
+            price: { fragment: "USD 185.000" },
+            delivery: { fragment: "entrega 21 días" },
+            warranty: { fragment: "garantía 12 meses" },
+            duplicate_of: { fragment: null },
+          } as never,
+          usage: { inputTokens: 10, outputTokens: 5 },
+        };
+      },
+    });
+    const inputText = await readFile(INPUT_PATH, "utf8");
+    const cacheDir = await freshTempDir("quoter-pipeline-l6-");
+    const { report, log } = await runPipeline(inputText, client, {
+      model: "gpt-6-luna",
+      cacheDir,
+      fixtureMode: true,
+    });
+
+    const summary = log.find((entry) => entry.rule === "comparison.summary");
+    const statuses = (summary?.result ?? []) as { id: string; status: string }[];
+    expect(statuses.find((item) => item.id === "A")?.status).toBe("No verificable");
+
+    const quoteAValidatorLog = log.find((entry) => {
+      if (entry.rule !== "validator.fragments") return false;
+      const extraction = (entry.input as { extraction?: { power?: { fragment?: string | null } } })
+        ?.extraction;
+      return extraction?.power?.fragment === "1.200";
+    });
+    const quoteAFields = (quoteAValidatorLog?.result as {
+      fields?: {
+        power?: { value?: unknown; status?: string };
+        unit?: { value?: unknown; status?: string };
+        regime?: { value?: unknown; status?: string };
+      };
+    } | undefined)?.fields;
+    expect(quoteAFields?.power?.value ?? null).toBeNull();
+    expect(quoteAFields?.unit?.value ?? null).toBeNull();
+    expect(quoteAFields?.regime?.value ?? null).toBeNull();
+
+    const alertSection = report.split("## Alertas por oferta")[1]?.split("## Recomendación")[0] ?? "";
+    expect(alertSection).toContain("**A:**");
+    expect(alertSection).toMatch(/unidad|régimen/i);
+    expect(report).not.toMatch(/\| A \|[^\n]*Cumple/);
+    expect(report).toContain("No verificable");
+  });
+
   test("produces the expected report, drafts, log and usage for the four S1 quotes", async () => {
     const { report, drafts, log, usage } = await runFixturePipeline();
 

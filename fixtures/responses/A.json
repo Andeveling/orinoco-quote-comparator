@@ -19,23 +19,14 @@
       "content": [
         {
           "type": "output_text",
-          "text": "{\"power\":{\"fragment\":\"1.200 kW COP\"},\"unit\":{\"fragment\":\"kW\"},\"regime\":{\"fragment\":\"COP\"},\"price\":{\"fragment\":\"USD 185.000\"},\"currency\":{\"fragment\":\"USD\"},\"delivery\":{\"fragment\":\"entrega 21 días\"},\"warranty\":{\"fragment\":\"garantía 12 meses\"},\"duplicate_of\":{\"fragment\":null}}",
+          "text": "{\"power\":{\"fragment\":\"1.200 kW COP\"},\"price\":{\"fragment\":\"USD 185.000\"},\"delivery\":{\"fragment\":\"entrega 21 días\"},\"warranty\":{\"fragment\":\"garantía 12 meses\"},\"duplicate_of\":{\"fragment\":null}}",
           "annotations": [],
           "parsed": {
             "power": {
               "fragment": "1.200 kW COP"
             },
-            "unit": {
-              "fragment": "kW"
-            },
-            "regime": {
-              "fragment": "COP"
-            },
             "price": {
               "fragment": "USD 185.000"
-            },
-            "currency": {
-              "fragment": "USD"
             },
             "delivery": {
               "fragment": "entrega 21 días"
@@ -51,22 +42,13 @@
       ]
     }
   ],
-  "output_text": "{\"power\":{\"fragment\":\"1.200 kW COP\"},\"unit\":{\"fragment\":\"kW\"},\"regime\":{\"fragment\":\"COP\"},\"price\":{\"fragment\":\"USD 185.000\"},\"currency\":{\"fragment\":\"USD\"},\"delivery\":{\"fragment\":\"entrega 21 días\"},\"warranty\":{\"fragment\":\"garantía 12 meses\"},\"duplicate_of\":{\"fragment\":null}}",
+  "output_text": "{\"power\":{\"fragment\":\"1.200 kW COP\"},\"price\":{\"fragment\":\"USD 185.000\"},\"delivery\":{\"fragment\":\"entrega 21 días\"},\"warranty\":{\"fragment\":\"garantía 12 meses\"},\"duplicate_of\":{\"fragment\":null}}",
   "output_parsed": {
     "power": {
       "fragment": "1.200 kW COP"
     },
-    "unit": {
-      "fragment": "kW"
-    },
-    "regime": {
-      "fragment": "COP"
-    },
     "price": {
       "fragment": "USD 185.000"
-    },
-    "currency": {
-      "fragment": "USD"
     },
     "delivery": {
       "fragment": "entrega 21 días"

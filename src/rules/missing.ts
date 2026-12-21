@@ -3,10 +3,7 @@ import type { ValidatedQuote } from "./validator";
 
 export const REQUIRED_FIELDS = [
   "power",
-  "unit",
-  "regime",
   "price",
-  "currency",
   "delivery",
   "warranty",
 ] as const;
@@ -36,6 +33,12 @@ export function findMissingFields(
       }
     }
   }
+
+  // unit, regime and currency are derived from the composite fragments; keep
+  // their status observable when a fragment lacks them.
+  statuses.unit = fields.unit.status;
+  statuses.regime = fields.regime.status;
+  statuses.currency = fields.currency.status;
 
   const result: MissingFieldsResult = { missing, invalid };
   const log: DecisionLogEntry = {

@@ -14,10 +14,7 @@ function makeExtraction(
 ): QuoteExtraction {
   return {
     power: field(fragments.power ?? null),
-    unit: field(fragments.unit ?? null),
-    regime: field(fragments.regime ?? null),
     price: field(fragments.price ?? null),
-    currency: field(fragments.currency ?? null),
     delivery: field(fragments.delivery ?? null),
     warranty: field(fragments.warranty ?? null),
     duplicate_of: field(fragments.duplicate_of ?? null),
@@ -27,11 +24,11 @@ function makeExtraction(
 function s1Extraction(id: string): QuoteExtraction {
   switch (id) {
     case "A":
-      return makeExtraction({ power: "1.200 kW COP", unit: "kW", regime: "COP" });
+      return makeExtraction({ power: "1.200 kW COP" });
     case "B":
-      return makeExtraction({ power: "1.500 kVA PRP", unit: "kVA", regime: "PRP" });
+      return makeExtraction({ power: "1.500 kVA PRP" });
     default:
-      return makeExtraction({ power: "1.250 kW COP", unit: "kW", regime: "COP" });
+      return makeExtraction({ power: "1.250 kW COP" });
   }
 }
 

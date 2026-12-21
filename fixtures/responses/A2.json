@@ -19,22 +19,13 @@
       "content": [
         {
           "type": "output_text",
-          "text": "{\"power\":{\"fragment\":null},\"unit\":{\"fragment\":null},\"regime\":{\"fragment\":null},\"price\":{\"fragment\":null},\"currency\":{\"fragment\":null},\"delivery\":{\"fragment\":null},\"warranty\":{\"fragment\":null},\"duplicate_of\":{\"fragment\":\"copia exacta de A\"}}",
+          "text": "{\"power\":{\"fragment\":null},\"price\":{\"fragment\":null},\"delivery\":{\"fragment\":null},\"warranty\":{\"fragment\":null},\"duplicate_of\":{\"fragment\":\"copia exacta de A\"}}",
           "annotations": [],
           "parsed": {
             "power": {
               "fragment": null
             },
-            "unit": {
-              "fragment": null
-            },
-            "regime": {
-              "fragment": null
-            },
             "price": {
-              "fragment": null
-            },
-            "currency": {
               "fragment": null
             },
             "delivery": {
@@ -51,21 +42,12 @@
       ]
     }
   ],
-  "output_text": "{\"power\":{\"fragment\":null},\"unit\":{\"fragment\":null},\"regime\":{\"fragment\":null},\"price\":{\"fragment\":null},\"currency\":{\"fragment\":null},\"delivery\":{\"fragment\":null},\"warranty\":{\"fragment\":null},\"duplicate_of\":{\"fragment\":\"copia exacta de A\"}}",
+  "output_text": "{\"power\":{\"fragment\":null},\"price\":{\"fragment\":null},\"delivery\":{\"fragment\":null},\"warranty\":{\"fragment\":null},\"duplicate_of\":{\"fragment\":\"copia exacta de A\"}}",
   "output_parsed": {
     "power": {
       "fragment": null
     },
-    "unit": {
-      "fragment": null
-    },
-    "regime": {
-      "fragment": null
-    },
     "price": {
-      "fragment": null
-    },
-    "currency": {
       "fragment": null
     },
     "delivery": {

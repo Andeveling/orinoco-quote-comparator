@@ -6,7 +6,7 @@ import { quoteExtractionSchema, type QuoteExtraction } from "../types";
 export const DEFAULT_CACHE_DIR = ".cache";
 
 /** Bump when the extraction prompt or schema changes so stale entries are ignored. */
-export const EXTRACTION_CACHE_VERSION = "quote-extraction-v1";
+export const EXTRACTION_CACHE_VERSION = "quote-extraction-v2";
 
 /**
  * Normalizes a quote body for caching: removes a leading quote ID marker

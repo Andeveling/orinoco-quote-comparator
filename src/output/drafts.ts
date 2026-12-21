@@ -24,8 +24,8 @@ function clarificationQuestions(
 
   const needsPower =
     missing.has("power") ||
-    missing.has("unit") ||
-    missing.has("regime") ||
+    fields.unit.status !== "ok" ||
+    fields.regime.status !== "ok" ||
     quote.compliance?.status === "No verificable";
   if (needsPower) {
     const power = fields.power;
@@ -34,6 +34,10 @@ function clarificationQuestions(
       const value = `${power.value.unit} ${power.value.regime}`;
       questions.push(
         `La cotización indica «${fragment}» (${value}). Para verificar el requisito «${requirement.fragment}» sin asumir equivalencias, ¿puede confirmar la potencia en kW ${requirement.regime}?`,
+      );
+    } else if (power.fragment) {
+      questions.push(
+        `La cotización indica «${power.fragment}», pero no se pudo verificar la potencia completa con número, unidad y régimen. Para verificar el requisito «${requirement.fragment}» sin asumir equivalencias, ¿puede confirmar la potencia en kW ${requirement.regime}?`,
       );
     } else {
       questions.push(
@@ -53,7 +57,7 @@ function clarificationQuestions(
   if (missing.has("price")) {
     questions.push("No se indicó un precio válido. ¿Puede indicar el precio y la moneda (USD o EUR)?");
   }
-  if (missing.has("currency")) {
+  if (!missing.has("price") && fields.currency.status !== "ok") {
     questions.push("No se indicó la moneda del precio. ¿En qué moneda está expresado (USD o EUR)?");
   }
   if (missing.has("delivery")) {

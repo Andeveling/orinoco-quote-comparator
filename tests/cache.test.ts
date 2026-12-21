@@ -30,10 +30,7 @@ afterEach(async () => {
 
 const extraction: QuoteExtraction = {
   power: { fragment: "1.200 kW COP" },
-  unit: { fragment: "kW" },
-  regime: { fragment: "COP" },
   price: { fragment: "USD 185.000" },
-  currency: { fragment: "USD" },
   delivery: { fragment: "entrega 21 días" },
   warranty: { fragment: "garantía 12 meses" },
   duplicate_of: { fragment: null },
