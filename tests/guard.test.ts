@@ -3,8 +3,8 @@ import {
   INJECTION_QUESTION_INSTRUCTIONS,
   checkInjectionGuard,
   guardAndExtractQuote,
-} from "../src/guard";
-import type { AskDecisionsRequest, OpenAIClient } from "../src/openaiClient";
+} from "../src/ai/guard";
+import type { AskDecisionsRequest, OpenAIClient } from "../src/ai/client";
 import { createFixtureClient, loadS1QuoteBodies } from "./fixtures/fixtureClient";
 
 describe("injection guard (RF-13)", () => {

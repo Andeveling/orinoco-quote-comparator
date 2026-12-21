@@ -4,14 +4,14 @@ import OpenAI from "openai";
 import {
   INJECTION_QUESTION_INSTRUCTIONS,
   INJECTION_QUESTION_NAME,
-} from "../src/guard";
-import { ingestFile } from "../src/ingest";
+} from "../src/ai/guard";
+import { ingestFile } from "../src/input/ingest";
 import {
   buildDecisionParams,
   buildExtractionResponseParams,
   resolveModel,
   type DecisionsPredicateQuestion,
-} from "../src/openaiClient";
+} from "../src/ai/client";
 
 const repoRoot = join(import.meta.dir, "..");
 const inputPath = join(repoRoot, "input.md");

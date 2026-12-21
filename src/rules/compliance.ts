@@ -1,6 +1,5 @@
-import type { RequirementIngest } from "./ingest";
-import type { FieldResult, Power } from "./schema";
-import type { DecisionLogEntry } from "./validator";
+import type { RequirementIngest } from "../input/ingest";
+import type { DecisionLogEntry, FieldResult, Power } from "../types";
 
 export type ComplianceStatus = "Cumple" | "No cumple" | "No verificable";
 

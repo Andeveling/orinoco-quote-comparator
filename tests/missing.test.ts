@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { join } from "node:path";
-import { ingestFile } from "../src/ingest";
-import { findMissingFields, REQUIRED_FIELDS, type RequiredField } from "../src/missing";
-import type { QuoteExtraction } from "../src/schema";
-import { validateExtraction } from "../src/validator";
+import { ingestFile } from "../src/input/ingest";
+import { findMissingFields, REQUIRED_FIELDS, type RequiredField } from "../src/rules/missing";
+import type { QuoteExtraction } from "../src/types";
+import { validateExtraction } from "../src/rules/validator";
 
 const INPUT_PATH = join(import.meta.dir, "..", "input.md");
 

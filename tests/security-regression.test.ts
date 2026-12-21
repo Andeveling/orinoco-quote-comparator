@@ -3,14 +3,14 @@ import { createHash } from "node:crypto";
 import { mkdtemp, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import * as cache from "../src/cache";
-import { extractQuote } from "../src/extractor";
-import { guardAndExtractQuote } from "../src/guard";
+import * as cache from "../src/ai/cache";
+import { extractQuote } from "../src/ai/extractor";
+import { guardAndExtractQuote } from "../src/ai/guard";
 import {
   buildExtractionResponseParams,
   type OpenAIClient,
-} from "../src/openaiClient";
-import { createUsageTracker } from "../src/usage";
+} from "../src/ai/client";
+import { createUsageTracker } from "../src/ai/usage";
 import {
   createFixtureClient,
   extractionFromResponseFixture,

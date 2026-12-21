@@ -6,7 +6,7 @@ import {
   RESPONSES_GPT_6_LUNA_OUTPUT_USD_PER_MILLION_TOKENS,
   createUsageTracker,
   estimateCost,
-} from "../src/usage";
+} from "../src/ai/usage";
 
 describe("usage accounting (S14, costs)", () => {
   test("exposes documented price constants", () => {

@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { join } from "node:path";
-import { evaluateCompliance } from "../src/compliance";
-import { ingestFile, ingestText } from "../src/ingest";
-import type { QuoteExtraction } from "../src/schema";
-import { validateExtraction } from "../src/validator";
+import { evaluateCompliance } from "../src/rules/compliance";
+import { ingestFile, ingestText } from "../src/input/ingest";
+import type { QuoteExtraction } from "../src/types";
+import { validateExtraction } from "../src/rules/validator";
 
 const INPUT_PATH = join(import.meta.dir, "..", "input.md");
 

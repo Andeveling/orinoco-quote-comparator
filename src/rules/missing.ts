@@ -1,4 +1,5 @@
-import type { DecisionLogEntry, ValidatedQuote } from "./validator";
+import type { DecisionLogEntry } from "../types";
+import type { ValidatedQuote } from "./validator";
 
 export const REQUIRED_FIELDS = [
   "power",

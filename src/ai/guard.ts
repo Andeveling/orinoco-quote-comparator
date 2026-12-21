@@ -10,9 +10,9 @@ import {
   type DecisionsAnswer,
   type DecisionsPredicateQuestion,
   type OpenAIClient,
-} from "./openaiClient";
+} from "./client";
 import { createUsageTracker, type UsageTracker } from "./usage";
-import type { DecisionLogEntry } from "./validator";
+import type { DecisionLogEntry } from "../types";
 
 export const DEFAULT_INJECTION_THRESHOLD = 0.5;
 

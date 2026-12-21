@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { quoteExtractionSchema, type QuoteExtraction } from "./schema";
+import { quoteExtractionSchema, type QuoteExtraction } from "../types";
 
 export const DEFAULT_CACHE_DIR = ".cache";
 

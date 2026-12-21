@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { parseSpanishNumber } from "./parse";
-import type { Currency, Regime } from "./schema";
+import type { Currency, Regime } from "../types";
 
 export interface RequirementIngest {
   minKw: number;

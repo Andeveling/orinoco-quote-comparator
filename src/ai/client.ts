@@ -2,7 +2,7 @@ import OpenAI from "openai";
 import { zodTextFormat } from "openai/helpers/zod";
 import type { DecisionCreateParams } from "openai/resources/decisions";
 import type { ResponseCreateParamsNonStreaming } from "openai/resources/responses/responses";
-import { quoteExtractionSchema, type QuoteExtraction } from "./schema";
+import { quoteExtractionSchema, type QuoteExtraction } from "../types";
 import type { CallUsage } from "./usage";
 
 export const DEFAULT_MODEL = "gpt-6-luna";

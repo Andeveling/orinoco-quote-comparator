@@ -6,7 +6,7 @@ import {
   parsePower,
   parseSpanishNumber,
   parseWarrantyMonths,
-} from "../src/parse";
+} from "../src/input/parse";
 
 describe("parseSpanishNumber", () => {
   test("parses Spanish thousands separator and decimal comma", () => {

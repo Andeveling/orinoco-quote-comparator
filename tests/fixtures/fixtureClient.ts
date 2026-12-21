@@ -1,14 +1,14 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { ingestFile } from "../../src/ingest";
+import { ingestFile } from "../../src/input/ingest";
 import type {
   AskDecisionsRequest,
   AskDecisionsResponse,
   ExtractQuoteRequest,
   ExtractQuoteResponse,
   OpenAIClient,
-} from "../../src/openaiClient";
-import { quoteExtractionSchema, type QuoteExtraction } from "../../src/schema";
+} from "../../src/ai/client";
+import { quoteExtractionSchema, type QuoteExtraction } from "../../src/types";
 
 export const INPUT_PATH = join(import.meta.dir, "..", "..", "input.md");
 export const FIXTURE_DIR = import.meta.dir;

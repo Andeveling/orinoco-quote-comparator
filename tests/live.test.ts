@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { join } from "node:path";
-import { guardAndExtractQuote } from "../src/guard";
-import { ingestFile } from "../src/ingest";
-import { createOpenAIClient, resolveModel } from "../src/openaiClient";
-import { createUsageTracker } from "../src/usage";
+import { guardAndExtractQuote } from "../src/ai/guard";
+import { ingestFile } from "../src/input/ingest";
+import { createOpenAIClient, resolveModel } from "../src/ai/client";
+import { createUsageTracker } from "../src/ai/usage";
 
 const INPUT_PATH = join(import.meta.dir, "..", "input.md");
 const HAS_API_KEY = Boolean(process.env.OPENAI_API_KEY);

@@ -1,4 +1,4 @@
-import type { Currency, Money, Power, PowerUnit, Regime } from "./schema";
+import type { Currency, Money, Power, PowerUnit, Regime } from "../types";
 
 const SPANISH_NUMBER_RE = /^(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d+)?$/;
 const POWER_RE = /^(\S+)\s+(kW|kVA)\s+(COP|PRP)$/i;

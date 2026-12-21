@@ -1,5 +1,5 @@
-import type { RateIngest } from "./ingest";
-import type { DecisionLogEntry } from "./validator";
+import type { RateIngest } from "../input/ingest";
+import type { DecisionLogEntry } from "../types";
 
 export interface MoneyInput {
   amount: number;

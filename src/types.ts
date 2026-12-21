@@ -52,3 +52,9 @@ export interface FieldResult<T> {
   value: T | null;
   status: FieldStatus;
 }
+
+export interface DecisionLogEntry {
+  rule: string;
+  input: unknown;
+  result: unknown;
+}

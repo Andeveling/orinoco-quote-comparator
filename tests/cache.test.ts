@@ -8,8 +8,8 @@ import {
   normalizeQuoteBodyForCache,
   readCachedExtraction,
   writeCachedExtraction,
-} from "../src/cache";
-import type { QuoteExtraction } from "../src/schema";
+} from "../src/ai/cache";
+import type { QuoteExtraction } from "../src/types";
 
 const tempDirs: string[] = [];
 

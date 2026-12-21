@@ -1,4 +1,4 @@
-import type { DecisionLogEntry } from "./validator";
+import type { DecisionLogEntry } from "../types";
 
 export type CallType = "responses" | "decisions";
 

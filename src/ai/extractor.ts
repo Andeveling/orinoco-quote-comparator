@@ -3,10 +3,10 @@ import {
   computeCacheKey,
   readCachedExtraction,
 } from "./cache";
-import { resolveModel, type ExtractQuoteResponse, type OpenAIClient } from "./openaiClient";
-import { quoteExtractionSchema, type QuoteExtraction } from "./schema";
+import { resolveModel, type ExtractQuoteResponse, type OpenAIClient } from "./client";
+import { quoteExtractionSchema, type DecisionLogEntry, type QuoteExtraction } from "../types";
 import { createUsageTracker, type UsageTracker } from "./usage";
-import { validateExtraction, type DecisionLogEntry, type ValidatedQuote } from "./validator";
+import { validateExtraction, type ValidatedQuote } from "../rules/validator";
 
 export interface ExtractQuoteInput {
   quoteId: string;

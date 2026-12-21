@@ -2,8 +2,8 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { writeCachedExtraction } from "../src/cache";
-import { extractQuote } from "../src/extractor";
+import { writeCachedExtraction } from "../src/ai/cache";
+import { extractQuote } from "../src/ai/extractor";
 import {
   buildExtractionResponseParams,
   createOpenAIClient,
@@ -11,9 +11,9 @@ import {
   type AskDecisionsRequest,
   type ExtractQuoteRequest,
   type OpenAIClient,
-} from "../src/openaiClient";
-import { quoteExtractionSchema } from "../src/schema";
-import { createUsageTracker } from "../src/usage";
+} from "../src/ai/client";
+import { quoteExtractionSchema } from "../src/types";
+import { createUsageTracker } from "../src/ai/usage";
 import { createFixtureClient, extractionFromResponseFixture, loadJsonFixture, loadS1QuoteBodies } from "./fixtures/fixtureClient";
 
 const tempDirs: string[] = [];

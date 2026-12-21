@@ -4,6 +4,7 @@ import {
   regimes,
   type Currency,
   type Days,
+  type DecisionLogEntry,
   type FieldResult,
   type Money,
   type Months,
@@ -11,20 +12,14 @@ import {
   type PowerUnit,
   type QuoteExtraction,
   type Regime,
-} from "./schema";
+} from "../types";
 import {
   isExplicitlyNotInformed,
   parseDeliveryDays,
   parseMoney,
   parsePower,
   parseWarrantyMonths,
-} from "./parse";
-
-export interface DecisionLogEntry {
-  rule: string;
-  input: unknown;
-  result: unknown;
-}
+} from "../input/parse";
 
 export interface ValidatedQuote {
   power: FieldResult<Power>;

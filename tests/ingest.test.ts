@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { ingestFile, ingestText } from "../src/ingest";
+import { ingestFile, ingestText } from "../src/input/ingest";
 
 const INPUT_PATH = join(import.meta.dir, "..", "input.md");
 
