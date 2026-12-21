@@ -26,7 +26,7 @@ Stack: Bun 1.4 + TypeScript, runtime deps only `openai` (^7.80) and `zod` (^4). 
 
 ## Tasks
 
-- T1 [S1, S3, S4-parsing, S14-single-command] Scaffold (package.json with `quoter` script, tsconfig, .env.example, input.md), `src/schema.ts` (zod extraction schema + domain types shared by all modules), `src/ingest.ts`, `src/parse.ts` (deterministic value parsing), tests. Route: gentle-ai-worker. Commit: pending
+- T1 [S1, S3, S4-parsing, S14-single-command] Scaffold (package.json with `quoter` script, tsconfig, .env.example, input.md), `src/schema.ts` (zod extraction schema + domain types shared by all modules), `src/ingest.ts`, `src/parse.ts` (deterministic value parsing), tests. Route: gentle-ai-worker. Commit: b292437
 - T2 [S5, S6, S7, S8, S3-fragment-validation] Pure rules: `validator.ts`, `duplicates.ts`, `currency.ts`, `compliance.ts`, `missing.ts`, tests. Route: gentle-ai-worker. Commit: pending
 - T3 [S4, S13, S14-errors/costs, S17] AI layer: `extractor.ts` (Responses), `guard.ts` (Decisions), cache, retry, usage/cost accounting, injectable client + fixtures, tests. Risk: item 2 (prompt-injection guard, credentials). Route: gentle-ai-worker + gentle-ai-verify. Commit: pending
 - T4 [S9, S10, S11, S12, S15] `decisionLog.ts`, `report.ts`, `drafts.ts`, `cli.ts` pipeline wiring, end-to-end offline test with fixtures asserting S15. Route: gentle-ai-worker. Commit: pending
