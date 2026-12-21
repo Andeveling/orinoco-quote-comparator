@@ -1,5 +1,7 @@
 # Quoter — comparador de cotizaciones con IA
 
+Página del proyecto (diagrama, resultados y decisiones): <https://andeveling.github.io/orinoco-quote-comparator/>
+
 Quoter recibe el correo de cotizaciones de generadores en texto libre, extrae los datos de cada oferta citando el fragmento literal de origen, detecta duplicados y campos faltantes, convierte precios a USD con la tasa del texto y evalúa el cumplimiento del requisito sin asumir equivalencias técnicas. Genera un reporte para quien decide, un borrador de consulta por proveedor y un registro de decisiones. La decisión final y el envío siempre quedan en manos de una persona.
 
 ## Requisitos
