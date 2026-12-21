@@ -12,14 +12,13 @@ export const DECISIONS_INPUT_USD_PER_MILLION_TOKENS = 0.1;
 export const DECISIONS_OUTPUT_USD_PER_MILLION_TOKENS = 0;
 
 /**
- * ASSUMPTION TO CONFIRM: openai@7.80 does not publish gpt-6-luna Responses
- * prices in the SDK, so these isolated placeholder rates are used for the
- * estimated cost in the decision log until confirmed in the pricing docs.
+ * Official gpt-6-luna Responses prices (standard, short context), in USD per
+ * 1M tokens, from https://developers.openai.com/api/docs/pricing, checked
+ * 2026-12-21: input USD 0.10, output USD 0.50. Cached input is USD 0.01 but the
+ * tracker prices the input tokens reported per call at the standard input rate.
  */
-/** ASSUMPTION TO CONFIRM: placeholder input rate for gpt-6-luna Responses. */
-export const RESPONSES_GPT_6_LUNA_INPUT_USD_PER_MILLION_TOKENS = 0.25;
-/** ASSUMPTION TO CONFIRM: placeholder output rate for gpt-6-luna Responses. */
-export const RESPONSES_GPT_6_LUNA_OUTPUT_USD_PER_MILLION_TOKENS = 1.0;
+export const RESPONSES_GPT_6_LUNA_INPUT_USD_PER_MILLION_TOKENS = 0.1;
+export const RESPONSES_GPT_6_LUNA_OUTPUT_USD_PER_MILLION_TOKENS = 0.5;
 
 export interface CallSummary {
   calls: number;

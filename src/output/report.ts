@@ -34,14 +34,6 @@ const FIELD_LABELS: Record<RequiredField, string> = {
   warranty: "garantía",
 };
 
-const SOURCE_FIELDS: { key: keyof ValidatedQuote; label: string }[] = [
-  { key: "power", label: "potencia" },
-  { key: "price", label: "precio" },
-  { key: "delivery", label: "entrega" },
-  { key: "warranty", label: "garantía" },
-  { key: "duplicate_of", label: "duplicado de" },
-];
-
 function formatAmount(amount: number): string {
   const fixed = Number.isInteger(amount) ? String(amount) : amount.toFixed(2);
   const [whole = "0", decimals] = fixed.split(".");
@@ -61,13 +53,27 @@ function fragmentSuffix(fragment: string | null | undefined): string {
   return fragment ? ` «${fragment}»` : "";
 }
 
+function normalizeForCitation(value: string): string {
+  return value.replace(/\s+/g, " ").trim().toLowerCase();
+}
+
+function citedValue(value: string, fragment: string | null | undefined): string {
+  if (!fragment) return value;
+  return normalizeForCitation(fragment) === normalizeForCitation(value)
+    ? value
+    : `${value} «${fragment}»`;
+}
+
 function powerCell(quote: ReportQuote): string {
   if (quote.status === "duplicate") return "— (excluida)";
   if (!quote.fields) return "— (revisión manual)";
   const result = quote.fields.power;
   if (result.status === "ok" && result.value) {
     const value = result.value;
-    return `${formatAmount(value.amount)} ${value.unit} ${value.regime}${fragmentSuffix(result.fragment)}`;
+    return citedValue(
+      `${formatAmount(value.amount)} ${value.unit} ${value.regime}`,
+      result.fragment,
+    );
   }
   return `${result.status === "invalid" ? "Inválida" : "Faltante"}${fragmentSuffix(result.fragment)}`;
 }
@@ -78,7 +84,7 @@ function priceCell(quote: ReportQuote): string {
   const result = quote.fields.price;
   if (result.status === "ok" && result.value) {
     const value = result.value;
-    return `${value.currency} ${formatAmount(value.amount)}${fragmentSuffix(result.fragment)}`;
+    return citedValue(`${value.currency} ${formatAmount(value.amount)}`, result.fragment);
   }
   return `${result.status === "invalid" ? "Inválido" : "Faltante"}${fragmentSuffix(result.fragment)}`;
 }
@@ -90,7 +96,7 @@ function usdCell(quote: ReportQuote, rate: RateIngest): string {
   if (quote.amountUsd !== null) {
     const value = `USD ${formatAmount(quote.amountUsd)}`;
     if (price.status === "ok" && price.value?.currency === "USD") {
-      return `${value}${fragmentSuffix(price.fragment)}`;
+      return value;
     }
     const priceFragment = price.fragment ?? "sin fragmento";
     return `${value} (calculado de «${priceFragment}» con «${rate.fragment}»)`;
@@ -106,7 +112,7 @@ function deliveryCell(quote: ReportQuote): string {
   if (!quote.fields) return "— (revisión manual)";
   const result = quote.fields.delivery;
   if (result.status === "ok" && result.value !== null) {
-    return `${result.value} días${fragmentSuffix(result.fragment)}`;
+    return citedValue(`${result.value} días`, result.fragment);
   }
   return `${result.status === "invalid" ? "Inválida" : "Faltante"}${fragmentSuffix(result.fragment)}`;
 }
@@ -116,7 +122,7 @@ function warrantyCell(quote: ReportQuote): string {
   if (!quote.fields) return "— (revisión manual)";
   const result = quote.fields.warranty;
   if (result.status === "ok" && result.value !== null) {
-    return `${result.value} meses${fragmentSuffix(result.fragment)}`;
+    return citedValue(`${result.value} meses`, result.fragment);
   }
   if (result.fragment) {
     return `Faltante «${result.fragment}»`;
@@ -193,7 +199,7 @@ function quoteAlerts(quote: ReportQuote, requirement: RequirementIngest): string
       (power.value.unit !== "kW" || power.value.regime !== requirement.regime);
     if (mismatched && power.value) {
       alerts.push(
-        `potencia con unidad/régimen distintos (${formatAmount(power.value.amount)} ${power.value.unit} ${power.value.regime}${fragmentSuffix(power.fragment)}) frente al requisito de ${formatAmount(requirement.minKw)} kW ${requirement.regime}; no se asume equivalencia kVA = kW ni PRP = COP y el cumplimiento queda No verificable.`,
+        `potencia con unidad/régimen distintos (${citedValue(`${formatAmount(power.value.amount)} ${power.value.unit} ${power.value.regime}`, power.fragment)}) frente al requisito de ${formatAmount(requirement.minKw)} kW ${requirement.regime}; no se asume equivalencia kVA = kW ni PRP = COP y el cumplimiento queda No verificable.`,
       );
     } else if (!quote.missing.includes("power")) {
       alerts.push("potencia no verificable; el cumplimiento queda No verificable.");
@@ -201,7 +207,10 @@ function quoteAlerts(quote: ReportQuote, requirement: RequirementIngest): string
   } else if (quote.compliance?.status === "No cumple") {
     const detail =
       power.status === "ok" && power.value
-        ? `${formatAmount(power.value.amount)} ${power.value.unit} ${power.value.regime}${fragmentSuffix(power.fragment)}`
+        ? citedValue(
+            `${formatAmount(power.value.amount)} ${power.value.unit} ${power.value.regime}`,
+            power.fragment,
+          )
         : "sin potencia válida";
     alerts.push(
       `No cumple el requisito de ${formatAmount(requirement.minKw)} kW ${requirement.regime}: potencia ${detail}.`,
@@ -212,24 +221,6 @@ function quoteAlerts(quote: ReportQuote, requirement: RequirementIngest): string
     alerts.push(`no se pudo calcular el precio en USD (${quote.currencyReason}).`);
   }
   return alerts;
-}
-
-function sourceLines(quote: ReportQuote): string[] {
-  if (quote.status === "manual_review") {
-    return [
-      `- Sin extracción: revisión manual (${quote.manualReview?.reason ?? "motivo desconocido"}).`,
-    ];
-  }
-  const fields = quote.fields;
-  if (!fields) return ["- Sin fragmentos citados."];
-  const lines: string[] = [];
-  for (const { key, label } of SOURCE_FIELDS) {
-    const result = fields[key];
-    if (result.fragment !== null) {
-      lines.push(`- ${label}: «${result.fragment}» (estado: ${result.status}).`);
-    }
-  }
-  return lines.length > 0 ? lines : ["- Sin fragmentos citados."];
 }
 
 function deliveryDays(quote: ReportQuote): number | null {
@@ -267,8 +258,9 @@ function rankingSummary(quote: ReportQuote, rate: RateIngest): string {
 function validationItems(input: ReportInput): string[] {
   const { requirement, rate, quotes } = input;
   const items: string[] = [
-    "Revisar la recomendación y asumir la decisión final; el sistema no elige un ganador ni realiza compras.",
+    "La decisión final es de una persona: revisar la recomendación, confirmar los datos citados y enviar manualmente los borradores de drafts/ si corresponde; el sistema nunca envía correos.",
   ];
+  let hasConvertedCurrency = false;
   for (const quote of quotes) {
     if (quote.status === "duplicate") {
       const fragment = quote.fields?.duplicate_of.fragment ?? null;
@@ -286,21 +278,15 @@ function validationItems(input: ReportInput): string[] {
     }
     const fields = quote.fields;
     if (!fields) continue;
-    const cited = SOURCE_FIELDS.filter(({ key }) => fields[key].fragment !== null)
-      .map(({ key, label }) => `${label} «${fields[key].fragment}»`)
-      .join(", ");
-    items.push(
-      `Confirmar con el proveedor ${quote.id} que los datos extraídos coinciden con su oferta (${cited || "sin fragmentos"}).`,
-    );
     const missingWarranty = quote.missing.includes("warranty");
     if (quote.compliance?.status === "No verificable") {
       const extra = missingWarranty ? " y la garantía" : "";
       items.push(
-        `No asumir equivalencias para ${quote.id}: confirmar la potencia en kW ${requirement.regime}${extra} usando el borrador drafts/${quote.id}.md.`,
+        `No asumir equivalencias para ${quote.id}: confirmar la potencia en kW ${requirement.regime}${extra} usando drafts/${quote.id}.md.`,
       );
     } else if (missingWarranty) {
       items.push(
-        `Solicitar a ${quote.id} la garantía faltante con el borrador drafts/${quote.id}.md; no asumir un valor.`,
+        `Solicitar a ${quote.id} la garantía faltante usando drafts/${quote.id}.md; no asumir un valor.`,
       );
     }
     const otherMissing = quote.missing.filter(
@@ -308,13 +294,11 @@ function validationItems(input: ReportInput): string[] {
     );
     for (const field of otherMissing) {
       items.push(
-        `Solicitar a ${quote.id} el dato faltante de ${FIELD_LABELS[field]} usando el borrador drafts/${quote.id}.md.`,
+        `Solicitar a ${quote.id} el dato faltante de ${FIELD_LABELS[field]} usando drafts/${quote.id}.md.`,
       );
     }
     if (fields.price.status === "ok" && fields.price.value?.currency !== "USD") {
-      items.push(
-        `Verificar la vigencia de la tasa «${rate.fragment}» antes de usar el monto convertido de ${quote.id}.`,
-      );
+      hasConvertedCurrency = true;
     }
     if (quote.compliance?.status === "No cumple") {
       items.push(
@@ -322,13 +306,11 @@ function validationItems(input: ReportInput): string[] {
       );
     }
   }
-  items.push(
-    `Verificar que el requisito «${requirement.fragment}» y la tasa «${rate.fragment}» correspondan al caso antes de decidir.`,
-  );
-  items.push(
-    "Revisar los borradores en drafts/ y enviarlos manualmente si corresponde; el sistema nunca envía correos.",
-  );
-  return items;
+  if (hasConvertedCurrency) {
+    const rateItem = `Verificar la vigencia de la tasa «${rate.fragment}» antes de usar los montos convertidos a USD.`;
+    return [...items.slice(0, 4), rateItem];
+  }
+  return items.slice(0, 5);
 }
 
 export function buildReport(input: ReportInput): string {
@@ -367,15 +349,6 @@ export function buildReport(input: ReportInput): string {
   }
 
   lines.push("");
-  lines.push("## Fuentes citadas por oferta");
-  for (const quote of quotes) {
-    lines.push("");
-    lines.push(`### ${quote.id}`);
-    lines.push("");
-    lines.push(...sourceLines(quote));
-  }
-
-  lines.push("");
   lines.push("## Alertas por oferta");
   lines.push("");
   let alertCount = 0;
@@ -410,17 +383,19 @@ export function buildReport(input: ReportInput): string {
     const reasons: string[] = [];
     if (best.amountUsd !== null) {
       const fragment = best.fields?.price.status === "ok" ? best.fields.price.fragment : null;
-      reasons.push(`menor precio en USD (USD ${formatAmount(best.amountUsd)}${fragmentSuffix(fragment)})`);
+      reasons.push(
+        `menor precio en USD (${citedValue(`USD ${formatAmount(best.amountUsd)}`, fragment)})`,
+      );
     }
     const days = deliveryDays(best);
     if (days !== null) {
       const fragment = best.fields?.delivery.status === "ok" ? best.fields.delivery.fragment : null;
-      reasons.push(`entrega más corta (${days} días${fragmentSuffix(fragment)})`);
+      reasons.push(`entrega más corta (${citedValue(`${days} días`, fragment)})`);
     }
     const months = warrantyMonths(best);
     if (months !== null) {
       const fragment = best.fields?.warranty.status === "ok" ? best.fields.warranty.fragment : null;
-      reasons.push(`informa garantía (${months} meses${fragmentSuffix(fragment)})`);
+      reasons.push(`informa garantía (${citedValue(`${months} meses`, fragment)})`);
     }
     const detail =
       reasons.length > 0

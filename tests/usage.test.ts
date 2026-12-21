@@ -9,11 +9,11 @@ import {
 } from "../src/ai/usage";
 
 describe("usage accounting (S14, costs)", () => {
-  test("exposes documented price constants", () => {
+  test("exposes the official gpt-6-luna prices (developers.openai.com/api/docs/pricing, 2026-12-21)", () => {
     expect(DECISIONS_INPUT_USD_PER_MILLION_TOKENS).toBe(0.1);
     expect(DECISIONS_OUTPUT_USD_PER_MILLION_TOKENS).toBe(0);
-    expect(RESPONSES_GPT_6_LUNA_INPUT_USD_PER_MILLION_TOKENS).toBeGreaterThan(0);
-    expect(RESPONSES_GPT_6_LUNA_OUTPUT_USD_PER_MILLION_TOKENS).toBeGreaterThan(0);
+    expect(RESPONSES_GPT_6_LUNA_INPUT_USD_PER_MILLION_TOKENS).toBe(0.1);
+    expect(RESPONSES_GPT_6_LUNA_OUTPUT_USD_PER_MILLION_TOKENS).toBe(0.5);
   });
 
   test("computes Decisions cost from input tokens only (output free)", () => {
@@ -39,6 +39,14 @@ describe("usage accounting (S14, costs)", () => {
       expected,
       10,
     );
+  });
+
+  test("prices the measured cold-cache run from its token counts", () => {
+    const responses = estimateCost("responses", { inputTokens: 2_459, outputTokens: 326 });
+    const decisions = estimateCost("decisions", { inputTokens: 1_111, outputTokens: 0 });
+    expect(responses).toBeCloseTo(0.0004089, 10);
+    expect(decisions).toBeCloseTo(0.0001111, 10);
+    expect(responses + decisions).toBeCloseTo(0.00052, 10);
   });
 
   test("accumulates tokens and cost per call type and emits a DecisionLogEntry per call", () => {

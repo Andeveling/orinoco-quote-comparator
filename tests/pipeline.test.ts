@@ -115,9 +115,39 @@ describe("pipeline end-to-end with fixtures (S15)", () => {
     expect(report).toMatch(/Recomendación preliminar: A/);
     expect(report).toContain("decisión final");
     expect(report).toContain("## Qué debe validar una persona");
+    expect(report).toContain("## Alertas por oferta");
+    expect(report).toContain("## Recomendación");
+    expect(report).toContain("## Costos y ejecución");
     expect(report.toLowerCase()).toContain("fixtures");
     expect(report).toContain("Costo estimado");
     expect(report.toLowerCase()).toContain("tokens");
+
+    // S10 trim: no separate sources section, fragments shown once in the table,
+    // and at most 5 concrete human-validation bullets.
+    expect(report).not.toContain("Fuentes citadas por oferta");
+    expect(report).not.toContain("1.200 kW COP «1.200 kW COP»");
+    expect(report).not.toContain("USD 185.000 «USD 185.000»");
+    expect(report).not.toContain("1.250 kW COP «1.250 kW COP»");
+    expect(report).not.toContain("1.500 kVA PRP «1.500 kVA PRP»");
+    expect(report).toContain("| A | 1.200 kW COP | USD 185.000 | USD 185.000 |");
+    expect(report).toContain("| B | 1.500 kVA PRP | USD 160.000 | USD 160.000 |");
+    expect(report).toContain("| C | 1.250 kW COP | EUR 170.000 | USD 187.000");
+
+    const validationSection =
+      report.split("## Qué debe validar una persona")[1]?.split("## Costos y ejecución")[0] ?? "";
+    const validationBullets = validationSection
+      .split("\n")
+      .filter((line) => line.startsWith("- "));
+    expect(validationBullets.length).toBeGreaterThan(0);
+    expect(validationBullets.length).toBeLessThanOrEqual(5);
+    expect(validationSection).toContain("decisión final");
+    expect(validationSection).toMatch(/A2[^\n]*duplicado/);
+    expect(validationSection).toMatch(/B[^\n]*kW COP[^\n]*garantía/i);
+    expect(validationSection).toMatch(/C[^\n]*garantía/i);
+    expect(validationSection).toMatch(/tasa/i);
+    expect(validationSection).toMatch(/drafts\/B\.md/);
+    expect(validationSection).toMatch(/drafts\/C\.md/);
+    expect(validationSection).toMatch(/manualmente/i);
 
     expect(drafts.map((draft) => draft.id).sort()).toEqual(["B", "C"]);
     for (const draft of drafts) {
@@ -191,8 +221,9 @@ describe("pipeline end-to-end with fixtures (S15)", () => {
     const usageTotal = log.find((entry) => entry.rule === "usage.total");
     expect((usageTotal?.result as { total: { calls: number } }).total.calls).toBe(8);
     expect(usage.total.calls).toBe(8);
-    expect(usage.total.inputTokens).toBeGreaterThan(0);
+    expect(usage.total.inputTokens).toBe(3_570);
     expect(usage.total.outputTokens).toBeGreaterThan(0);
     expect(usage.total.costUsd).toBeGreaterThan(0);
+    expect(usage.total.costUsd).toBeLessThan(0.001);
   });
 });
