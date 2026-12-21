@@ -33,7 +33,7 @@ Stack: Bun 1.4 + TypeScript, runtime deps only `openai` (^7.80) and `zod` (^4). 
 - T3 [S4, S13, S14-errors/costs, S17] AI layer: `extractor.ts` (Responses), `guard.ts` (Decisions), cache, retry, usage/cost accounting, injectable client + fixtures, tests. Risk: item 2 (prompt-injection guard, credentials). Route: gentle-ai-worker + gentle-ai-verify. Commit: 0182393
 - T3b [S14] Restructure src/ by flow stage: `src/cli.ts`, `src/pipeline.ts`, `src/types.ts` (schema + DecisionLogEntry), `src/input/`, `src/ai/`, `src/rules/`, `src/output/`; move-only, tests unchanged in behavior (L4). Route: gentle-ai-worker. Commit: 93a25b6
 - T4 [S9, S10, S11, S12, S15, S18] `decisionLog.ts`, `report.ts`, `drafts.ts`, `cli.ts` pipeline wiring, end-to-end offline test with fixtures asserting S15. Route: gentle-ai-worker. Commit: ea33539
-- T5 [S16, S17, S19] README, sample outputs in `examples/`, demo script. Route: gentle-ai-worker. Commit: pending
+- T5 [S16, S17, S19] README, sample outputs in `examples/`, demo script. Route: gentle-ai-worker. Commit: 7c490c3
 
 ## Log
 
