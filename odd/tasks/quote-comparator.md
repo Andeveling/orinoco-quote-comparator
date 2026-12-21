@@ -1,0 +1,37 @@
+# Feature: quote-comparator
+
+Implement the AI quote comparator described in `PRD - Comparador de cotizaciones con IA (prueba Orinoco).md` (the PRD is the authoritative spec; read it in full).
+Stack: Bun 1.4 + TypeScript, runtime deps only `openai` (^7.80) and `zod` (^4). Branch `feat/quote-comparator`.
+
+## Specs
+
+- S1 — Input text (Orinoco email, verbatim; content of `input.md`):
+  "Caso ficticio: generador de al menos 1.200 kW COP. A: 1.200 kW COP, USD 185.000, entrega 21 días, garantía 12 meses; B: 1.500 kVA PRP, USD 160.000, entrega 14 días; C: 1.250 kW COP, EUR 170.000, entrega 35 días, garantía no indicada; A2: copia exacta de A. Cambio ficticio 1 EUR = 1,10 USD. Extrae datos con referencia a fuente, detecta duplicados y faltantes, compara sin asumir equivalencias de potencia, registra decisiones y genera reporte y borrador de consulta (sin enviar). Puedes usar IA y cualquier stack. Comparte código o exportación, instrucciones de ejecución, demo breve y decisiones sobre seguridad, errores y costos. Sin credenciales ni datos reales."
+- S2 — Orinoco confirmation (verbatim): "El texto del correo es la única fuente ficticia; no hay archivos adicionales. Puedes elegir el formato del reporte y borrador. Envíanos por este hilo un repositorio o archivo con demo e instrucciones, idealmente dentro de tres días, sin superar tres horas efectivas. Evaluamos funcionamiento (25), simplicidad (20), automatización (20), documentación (15), seguridad (10) y costos (10)."
+- S3 — Ingestion: PRD RF-01. Segment quotes by their `<ID>:` marker, not only by `;`. The A2 segment ends at its first period ("copia exacta de A"); the trailing email text (rate sentence and Orinoco instructions) must NOT be part of any quote body. Requirement and rate are read from the text with their literal fragments.
+- S4 — Extraction: PRD RF-02, RF-03 (Responses API + Structured Outputs, zod schema, literal fragment per field, deterministic parsing incl. Spanish thousands separator).
+- S5 — Duplicates: PRD RF-04 (A2 declared duplicate via `duplicado_de`; secondary hash rule).
+- S6 — Missing fields: PRD RF-05.
+- S7 — Currency: PRD RF-06.
+- S8 — Compliance: PRD RF-07.
+- S9 — Decision log: PRD RF-08.
+- S10 — Report: PRD RF-09, RF-11.
+- S11 — Drafts: PRD RF-10.
+- S12 — Offline tests: PRD RF-12.
+- S13 — Decisions API guard and missing-field confirmation: PRD RF-13.
+- S14 — Non-functional: PRD "Requisitos no funcionales" (security, error handling incl. one retry then manual review, costs incl. cache and token/cost logging, single command `bun run quoter input.md`).
+- S15 — Expected result: PRD "Resultado esperado del caso".
+- S16 — Deliverables: PRD "Entregables" (README with run instructions and decisions on security, errors and costs; `.env.example`; sample outputs; demo script).
+- S17 — Verify whether `gpt-6-luna` accepts `temperature` on the Responses API (SDK types/docs); if not, do not send it and record the decision in the README.
+
+## Tasks
+
+- T1 [S1, S3, S4-parsing, S14-single-command] Scaffold (package.json with `quoter` script, tsconfig, .env.example, input.md), `src/schema.ts` (zod extraction schema + domain types shared by all modules), `src/ingest.ts`, `src/parse.ts` (deterministic value parsing), tests. Route: gentle-ai-worker. Commit: pending
+- T2 [S5, S6, S7, S8, S3-fragment-validation] Pure rules: `validator.ts`, `duplicates.ts`, `currency.ts`, `compliance.ts`, `missing.ts`, tests. Route: gentle-ai-worker. Commit: pending
+- T3 [S4, S13, S14-errors/costs, S17] AI layer: `extractor.ts` (Responses), `guard.ts` (Decisions), cache, retry, usage/cost accounting, injectable client + fixtures, tests. Risk: item 2 (prompt-injection guard, credentials). Route: gentle-ai-worker + gentle-ai-verify. Commit: pending
+- T4 [S9, S10, S11, S12, S15] `decisionLog.ts`, `report.ts`, `drafts.ts`, `cli.ts` pipeline wiring, end-to-end offline test with fixtures asserting S15. Route: gentle-ai-worker. Commit: pending
+- T5 [S16, S17] README, sample outputs in `examples/`, demo script. Route: gentle-ai-worker. Commit: pending
+
+## Log
+
+- L1 (user, verbatim, approving the proposal to create the project with `git init` and `input.md` with the literal email paragraph): "Si"
