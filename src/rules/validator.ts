@@ -41,6 +41,54 @@ function normalizeForFragmentMatch(value: string): string {
     .toLowerCase();
 }
 
+const STARTS_MID_WORD = /[\p{L}\d]$/u;
+const ENDS_MID_WORD = /^[\p{L}\d]/u;
+// Grouping, decimal and range characters that join two digits.
+const JOINED_BEFORE = /\d[.,'\-–—]$/;
+const JOINED_AFTER = /^[.,'\-–—]\d/;
+// A space only joins digits when it separates a three-digit group ("185 000").
+const SPACE_GROUP_START = /^\d{3}(?!\d)/;
+const SPACE_GROUP_END = /(?:^|[^\d.,])\d{1,3}$/;
+const MAGNITUDE_AFTER = /^\s(?:mil|mill[oó]n(?:es)?|k|m|mm)(?![\p{L}\d])/u;
+
+function cutsStart(before: string, fragment: string): boolean {
+  if (/^[\p{L}\d]/u.test(fragment) && STARTS_MID_WORD.test(before)) {
+    return true;
+  }
+  return (
+    /^\d/.test(fragment) &&
+    (JOINED_BEFORE.test(before) || (/\d\s$/.test(before) && SPACE_GROUP_START.test(fragment)))
+  );
+}
+
+function cutsEnd(fragment: string, after: string): boolean {
+  if (/[\p{L}\d]$/u.test(fragment) && ENDS_MID_WORD.test(after)) {
+    return true;
+  }
+  return (
+    /\d$/.test(fragment) &&
+    (JOINED_AFTER.test(after) ||
+      MAGNITUDE_AFTER.test(after) ||
+      (SPACE_GROUP_END.test(fragment) && /^\s\d{3}(?!\d)/.test(after)))
+  );
+}
+
+/**
+ * A fragment only counts as a source reference when at least one occurrence is
+ * not a slice of a longer number or word: "200 kW COP" must not match inside
+ * "1.200 kW COP".
+ */
+function containsWholeFragment(body: string, fragment: string): boolean {
+  for (let at = body.indexOf(fragment); at !== -1; at = body.indexOf(fragment, at + 1)) {
+    const before = body.slice(0, at);
+    const after = body.slice(at + fragment.length);
+    if (!cutsStart(before, fragment) && !cutsEnd(fragment, after)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 interface ValidateOptions {
   treatAsMissing?: (fragment: string) => boolean;
 }
@@ -55,7 +103,7 @@ function validateField<T>(
     return { fragment: null, value: null, status: "missing" };
   }
   const normalized = normalizeForFragmentMatch(raw);
-  if (normalized === "" || !bodyNormalized.includes(normalized)) {
+  if (normalized === "" || !containsWholeFragment(bodyNormalized, normalized)) {
     return { fragment: raw, value: null, status: "invalid" };
   }
   if (options.treatAsMissing?.(raw)) {

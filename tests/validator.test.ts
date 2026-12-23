@@ -187,4 +187,35 @@ describe("validateExtraction", () => {
     });
     expectValidationLog(log, body, extraction, fields);
   });
+
+  test.each([
+    ["dot-grouped", "1.200 kW COP, USD 185.000", "200 kW COP", "USD 185"],
+    ["still grouped", "11.200 kW COP, USD 185.000.000", "1.200 kW COP", "USD 185.000"],
+    ["space-grouped", "1 200 kW COP, USD 185 000", "200 kW COP", "USD 185"],
+    ["apostrophe-grouped", "1’200 kW COP, USD 185'000", "200 kW COP", "USD 185"],
+    ["range", "1.000-1.200 kW COP, USD 185.000–190.000", "1.200 kW COP", "USD 185.000"],
+    ["mid-digit", "1200 kW COP, USD 185000", "200 kW COP", "USD 185"],
+  ])("rejects fragments that slice a longer number: %s", (_name, body, power, price) => {
+    const { fields } = validateExtraction(body, makeExtraction({ power, price }));
+    expect(fields.power).toEqual({ fragment: power, value: null, status: "invalid" });
+    expect(fields.price).toEqual({ fragment: price, value: null, status: "invalid" });
+  });
+
+  test.each([
+    ["USD 185 mil", "USD 185"],
+    ["USD 1,2 millones", "USD 1,2"],
+  ])("rejects a price that drops its magnitude word: %s", (body, price) => {
+    const { fields } = validateExtraction(body, makeExtraction({ price }));
+    expect(fields.price).toEqual({ fragment: price, value: null, status: "invalid" });
+  });
+
+  test.each([
+    ["also present inside a longer number", "Modelo 1.200 kW COP o 200 kW COP. USD 185.000.", "200 kW COP", 200],
+    ["next to numbers on other lines", "Opción 2\n1.200 kW COP\nUSD 185.000\n210 días", "1.200 kW COP", 1200],
+    ["followed by a spaced dash", "1.200 kW COP - USD 185.000 - 21 días", "1.200 kW COP", 1200],
+  ])("accepts whole numbers %s", (_name, body, power, amount) => {
+    const { fields } = validateExtraction(body, makeExtraction({ power, price: "USD 185.000" }));
+    expect(fields.power.value?.amount).toBe(amount);
+    expect(fields.price.value?.amount).toBe(185000);
+  });
 });
